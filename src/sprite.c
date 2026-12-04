@@ -1509,7 +1509,7 @@ void SpriteDraw(struct SpriteData* pSprite, s32 slot)
             x = (s16)(x + tmpX);
             y = (s16)(y + tmpY);
         
-            // Offset to 0;0 temporarly to apply the rotation
+            // Offset to 0;0 temporarily to apply the rotation
             unk_2 = (s16)(x - xPosition + xOffset);
             unk_3 = (s16)(y - yPosition + yOffset);
         
