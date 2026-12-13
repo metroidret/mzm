@@ -1509,7 +1509,7 @@ void SpriteDraw(struct SpriteData* pSprite, s32 slot)
             x = (s16)(x + tmpX);
             y = (s16)(y + tmpY);
         
-            // Offset to 0;0 temporarly to apply the rotation
+            // Offset to 0;0 temporarily to apply the rotation
             unk_2 = (s16)(x - xPosition + xOffset);
             unk_3 = (s16)(y - yPosition + yOffset);
         
@@ -1868,14 +1868,14 @@ void SpriteLoadRoomSprites(void)
             1 | X position
             2 | Spriteset slot
         */
-        y = gCurrentRoomEntry.pEnemyRoomData[i * ENEMY_ROOM_DATA_SIZE + 0];
+        y = gCurrentRoomEntry.pSpriteLayer[i].y;
 
         // Terminator
         if (y == UCHAR_MAX)
             break;
 
-        x = gCurrentRoomEntry.pEnemyRoomData[i * ENEMY_ROOM_DATA_SIZE + 1];
-        slot = gCurrentRoomEntry.pEnemyRoomData[i * ENEMY_ROOM_DATA_SIZE + 2];
+        x = gCurrentRoomEntry.pSpriteLayer[i].x;
+        slot = gCurrentRoomEntry.pSpriteLayer[i].id;
         SpriteInitPrimary(slot, y, x, i);
     }
 }

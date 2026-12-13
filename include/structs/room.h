@@ -7,8 +7,16 @@
 #include "constants/audio.h"
 #include "constants/event.h"
 #include "constants/room.h"
+#include "constants/transparency.h"
+#include "structs/scroll.h"
 
-#define ROOM_SPRITE_DATA_TERMINATOR UCHAR_MAX, UCHAR_MAX, UCHAR_MAX
+struct PACKED SpriteSpawn {
+    u8 y;
+    u8 x;
+    u8 id;
+};
+
+#define SPRITE_SPAWN_TERMINATOR ((struct SpriteSpawn) { .y = UCHAR_MAX, .x = UCHAR_MAX, .id = UCHAR_MAX })
 
 struct AnimatedGraphicsEntry {
     AnimatedPaletteId palette;
@@ -28,16 +36,16 @@ extern struct TilesetTransparentColor gTilesetTransparentColor;
 
 struct RoomEntry {
     u8 tileset;
-    u8 bg0Prop;
-    u8 bg1Prop;
-    u8 bg2Prop;
-    u8 bg3Prop;
+    BgProperty bg0Prop;
+    BgProperty bg1Prop;
+    BgProperty bg2Prop;
+    BgProperty bg3Prop;
     RoomScrollFlags scrollsFlag;
-    u8 bg3Scrolling;
-    u8 transparency;
-    const u8* pEnemyRoomData;
-    Event firstSpritesetEvent;
-    Event secondSpritesetEvent;
+    Bg3Scrolling bg3Scrolling;
+    Transparency transparency;
+    const struct SpriteSpawn* pSpriteLayer;
+    Event firstSpriteLayerEvent;
+    Event secondSpriteLayerEvent;
     u8 mapX;
     u8 mapY;
     u8 visualEffect;
@@ -53,24 +61,24 @@ struct RoomEntry {
 
 struct RoomEntryRom {
     u8 tileset;
-    u8 bg0Prop;
-    u8 bg1Prop;
-    u8 bg2Prop;
-    u8 bg3Prop;
+    BgProperty bg0Prop;
+    BgProperty bg1Prop;
+    BgProperty bg2Prop;
+    BgProperty bg3Prop;
     const u8* pBg0Data;
     const u8* pBg1Data;
     const u8* pBg2Data;
     const u8* pClipData;
     const u8* pBg3Data;
-    u8 bg3Scrolling;
-    u8 transparency;
-    const u8* pDefaultSpriteData;
+    Bg3Scrolling bg3Scrolling;
+    Transparency transparency;
+    const struct SpriteSpawn* pDefaultSpriteLayer;
     u8 defaultSpriteset;
-    u8 firstSpritesetEvent;
-    const u8* pFirstSpriteData;
+    u8 firstSpriteLayerEvent;
+    const struct SpriteSpawn* pFirstSpriteLayer;
     u8 firstSpriteset;
-    u8 secondSpritesetEvent;
-    const u8* pSecondSpriteData;
+    u8 secondSpriteLayerEvent;
+    const struct SpriteSpawn* pSecondSpriteLayer;
     u8 secondSpriteset;
     u8 mapX;
     u8 mapY;

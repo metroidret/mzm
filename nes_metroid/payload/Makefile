@@ -42,16 +42,18 @@ endif
 ifeq ($(DEBUG),1)
 	CPPFLAGS += -DDEBUG
 	ASFLAGS += --defsym DEBUG=1
-	TARGET := $(TARGET)_debug
+# Don't add _debug suffix, since the parent build references them by region name only
+else
+# Only retail/beta builds have a baserom
+	BASEROM := $(TARGET)_baserom.gba
 endif
 
-BASEROM := $(TARGET)_baserom.gba
 TARGET := $(TARGET).gba
 
 ELF = $(TARGET:.gba=.elf)
 MAP = $(TARGET:.gba=.map)
 SHA1FILE = $(TARGET:.gba=.sha1)
-DUMPS = $(BASEROM:.gba=.dump) $(TARGET:.gba=.dump)
+DUMPS = $(if $(BASEROM),$(BASEROM:.gba=.dump)) $(TARGET:.gba=.dump)
 LD_SCRIPT = linker.ld.pp
 
 # ROM header
@@ -93,10 +95,17 @@ CSRC = $(wildcard src/**.c) $(wildcard src/**/**.c) $(wildcard src/**/**/**.c) $
 ASMSRC = $(CSRC:.c=.s) $(wildcard asm/*.s)
 OBJ = $(ASMSRC:.s=.o)
 
-# Dynamically find agbcc path and its lib folder
-AGBCC_BIN := $(shell which agbcc)
-AGBCC_DIR := $(dir $(AGBCC_BIN))/
-AGBCC_LIB := $(abspath $(AGBCC_DIR))
+# Detect if agbcc was installed into the project
+ifneq (,$(wildcard ../../tools/agbcc))
+	AGBCC_BIN := ../../tools/agbcc/bin/agbcc
+	AGBCC_LIB := ../../tools/agbcc/lib
+	CC = $(AGBCC_BIN)
+else
+	# Dynamically find agbcc path and its lib folder
+	AGBCC_BIN := $(shell which agbcc)
+	AGBCC_DIR := $(dir $(AGBCC_BIN))/
+	AGBCC_LIB := $(abspath $(AGBCC_DIR))
+endif
 
 LIBS := $(AGBCC_LIB)/libgcc.a $(AGBCC_LIB)/libc.a
 
@@ -113,18 +122,22 @@ endif
 .PHONY: all
 all: $(TARGET)
 
-.PHONY: check
+.PHONY: check dump diff
+
+dump: $(DUMPS)
+
+ifeq ($(DEBUG),1)
+check diff:
+	$(error '$@' needs a base ROM, which doesn't exist for DEBUG=1 builds)
+else
 check: all
 	$(MSG) SHA1SUM $(SHA1FILE)
 	$Q$(SHA1SUM) -c $(SHA1FILE)
 
-.PHONY: dump
-dump: $(DUMPS)
-
-.PHONY: diff
 diff: $(DUMPS)
 	$(MSG) DIFF $^
 	$Q$(DIFF) $^
+endif
 
 # .PHONY: extract
 # extract:
